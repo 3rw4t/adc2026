@@ -2,7 +2,7 @@
 
 # Uso: ./a.out STRING
 # ejemplo
-# ./.out Hola mundo
+# ./a.out Hola mundo
 
 # Resultado del ejemplo anterior:
 # Cantidad de argumentos ingresados: 2
@@ -18,14 +18,14 @@ str3: .asciz "Argumento %d: %s\n"
 .text
 .global main
 main:
-    pushq %rbp
+    pushq %rbp              
     movq %rsp, %rbp
-    pushq %rbx
+    pushq %rbx              # Cargo en la pila los valores de los registros callee saved que voy a usar: rbx, r12, r13, r14  
     pushq %r12
     pushq %r13
     pushq %r14
 
-    cmpl $2, %edi
+    cmpl $2, %edi           # Esto es %edi - 2, siendo %edi = argc
     jge mayor
     
     # Codigo si %edi es estrictamente menor a 2 (no mayor igual), jge = a mayor igual b
@@ -40,7 +40,7 @@ mayor:
     # Codigo si %edi es mayor o igual a 2
 
     # Guardo los valores de la llamada en registros callee saved (rbx, r12)
-    movl %edi, %ebx # cantidad de argumentos
+    movl %edi, %ebx # argc, cantidad de argumentos
     movq %rsi, %r12 # *argv[]
     
     # Imprimiendo str2: "Cantidad de argumentos ingresados: %d\n"
@@ -50,21 +50,21 @@ mayor:
     decl %esi
     call printf
 
-
-    movl %ebx, %r13d            #r13d = argc
-    decl %r13d                  #r13d = argc - 1
+    # Ya que se va a llamar a printf, es necesario tener nuestro indice i en un registro callee saved (Es decir, cuyo valor es preservado luego de una llamada a una función)
+    movl $1, %r13d
 
 imprimir:
     xor %eax, %eax  
     
-    leaq str3, %rdi             #1er arg: dirección del string
-    movl %ebx, %esi     
-    subl %r13d, %esi            #2do arg: Entero a imprimir = argc - numero de iteración actual = i
-    movq (%r12, %rsi, 8), %rdx  #3er arg: Dirección en argv[i] 
+    leaq str3, %rdi             # 1er arg: dirección del string del formato (str3)
+    movl %r13d, %esi            # 2do arg: Entero a imprimir = 1 <= i <= argc - 1
+    movq (%r12, %rsi, 8), %rdx  # 3er arg: Dirección en argv[i] 
     call printf
     
-    decl %r13d                   # iterador--
-    jnz imprimir
+    incl %r13d                  # i++
+    cmpl %r13d, %ebx
+
+    jnz imprimir                # Mientras %rbx - %r13d != 0, esto es mientras i != argc, va a saltar a imprimir
 
 
     jmp final
