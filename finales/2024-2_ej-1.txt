@@ -1,0 +1,54 @@
+
+a- 
+    0x404028 | 0xfe
+    0x404029 | 0xff
+    0x40402a | 0x88, 0x77, 0x66, 0x55, 0x44, 0x33, 0x22, 0x11
+    0x404032 | 0xef, 0xbe, 0xad, 0xde, 0x00, 0x00, 0x00, 0x00
+
+b- 
+    0x7fffffffebc0 = 0x1
+    0x7fffffffebb8 = 0x1122334455667788
+    0x7fffffffebb0 = 0x00000000deadbeef
+    0x7fffffffeba8 = Dir de retorno a main
+    0x7fffffffeba0 = 0x00007fffffffebc0
+
+c-
+
+.data
+a: .byte 0xfe, 0xff
+f: .quad 0x1122334455667788, 0xdeadbeef
+
+.text
+.global main
+main:
+    pushq %rbp              # rbp=0x1 , rsp= 0x7fffffffebc0
+    movq %rsp, %rbp         # rbp= 0x7fffffffebc0, rsp= 0x7fffffffebc0
+    pushq f                 # rbp= 0x7fffffffebc0, rsp= 0x7fffffffebb8
+    pushq f+8               # rbp= 0x7fffffffebc0, rsp= 0x7fffffffebb0
+    movl -8(%rbp), %eax     # rax= 0x55667788
+    movl -12(%rbp), %ebx    # rbx= 0x0
+    movb a, %cl             # cl= 0xfe
+    cmpb $0, %cl            # cl= 0xfe
+    jg etiqueta
+    xorl %eax, %eax         # rax= 0
+etiqueta:
+    movb a, %dil            # dil= 0xfe
+    movb a+1, %sil          # sil= 0xff
+    call producto           # ax= 0x2, rsp=0x7fffffffebb0
+    popq %rbx               # rbx= 0x00000000deadbeef, rsp=0x7fffffffebb8
+    popq %rax               # rax= 0x1122334455667788, rsp=0x7fffffffebc0
+    movq %rbp, %rsp         # rsp= 0x7fffffffebc0
+    popq %rbp               # rbp= 0x1, rsp= 0x7fffffffebc8
+    ret
+
+producto:
+    pushq %rbp              # rbp= 0x7fffffffebc0, rsp=0x7fffffffeba0
+    movq %rsp, %rbp         # rbp= 0x7fffffffeba0
+    movb %dil, %al          # al= 0xfe
+    imulb %sil              # ax= 0x2
+    movq %rbp, %rsp         # rsp= 0x7fffffffeba0
+    popq %rbp               # rbp= 0x7fffffffebc0, rsp= 0x7fffffffeba8
+    ret
+
+d- 0x1122334455667788
+e- cf = 0, 0f = 0
