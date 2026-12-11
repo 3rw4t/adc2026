@@ -86,3 +86,34 @@ cmp r0, r1 actualiza banderas de la operación r0 - r1
 - Opción 2: pseudoinstrucción ldr
 
         ldr r0, =0x11223344
+
+# Coloquio notas (261211)
+
+## Teoría 
+
+- Preparar explicación oral de conceptos teóricos
+    1. x86-64
+        - Qué es la pila, para qué se usa, para qué sirve, qué cosas se almacenan en la pila
+        - qué unidad se encarga del procesamiento de flotantes, de qué tipo son las instrucciones (SIMD), qué signifcan las siglas SIMD
+        - 
+    2. ARM
+        - En una instrucción ARM de 32 bits, que información se tiene?
+        - cómo se codifican los inmediatos?
+    3. Gestion de la memoria
+        - Explicar qué es la paginación, qué información se tiene en una página, que es el offset y qué representa? por qué se usa paginación? 
+
+## Detalles
+
+- ARM
+
+    En
+    ```arm
+    ldr r0, =l
+    ldrb r0, [r0]
+    ```
+
+    Como l era de tipo signed char, ```signed char l = 10```, el sufijo de la segunda instrucción debía ser ```ldrsb```, para representar que es un byte signed
+    ```arm
+    ldr r0, =l
+    ldrsb r0, [r0]
+    ```
